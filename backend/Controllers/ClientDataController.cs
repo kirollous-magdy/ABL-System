@@ -76,11 +76,19 @@ public class ClientDataController(ApplicationDbContext context, IDataProtectionP
         var isProtected = dto.Namespace == "calendar.social-links";
         if (isProtected) payload = _protector.Protect(payload);
 
-        var record = await context.ClientDataRecords
-            .OrderByDescending(item => item.UpdatedAt)
-            .FirstOrDefaultAsync(item =>
+        var records = await context.ClientDataRecords
+            .Where(item =>
                 item.Namespace == dto.Namespace && item.Key == dto.Key && item.ClientId == scope.ClientId &&
-                item.CompanyId == scope.CompanyId && item.TeamId == scope.TeamId);
+                item.CompanyId == scope.CompanyId && item.TeamId == scope.TeamId)
+            .OrderByDescending(item => item.UpdatedAt)
+            .ToListAsync();
+
+        var record = records.FirstOrDefault();
+        if (records.Count > 1)
+        {
+            context.ClientDataRecords.RemoveRange(records.Skip(1));
+        }
+
         if (record is null)
         {
             record = new ClientDataRecord

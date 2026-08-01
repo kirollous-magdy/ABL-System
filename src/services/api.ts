@@ -545,7 +545,6 @@ export function serializeClient(client: Omit<ClientData, 'id'> & { id?: string; 
 }
 
 export function serializeMember(member: Partial<MemberData> & { password?: string }): Record<string, unknown> {
-  const { password, ...payload } = member;
   return {
     name: member.name || 'Member',
     role: member.role || 'TEAM_MEMBER',
@@ -554,7 +553,7 @@ export function serializeMember(member: Partial<MemberData> & { password?: strin
     email: member.email || `member${member.id || Date.now()}@adzonaa.com`,
     workload: member.workload ?? 0,
     avatar: member.avatar || 'avataaars:mina',
-    status: member.status || 'Active',
+    status: member.status || 'offline',
     isArchived: Boolean(member.isArchived),
     canViewTeamPage: member.canViewTeamPage ?? true,
     canCreateTeamAccounts: member.canCreateTeamAccounts ?? false,
@@ -562,7 +561,7 @@ export function serializeMember(member: Partial<MemberData> & { password?: strin
     canManageTeam: member.canManageTeam ?? false,
     canManageAllTeams: member.canManageAllTeams ?? false,
     canAccessSettingsTools: member.canAccessSettingsTools ?? false,
-    ...payload,
+    ...(member.password ? { password: member.password } : {}),
   };
 }
 

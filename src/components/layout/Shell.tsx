@@ -158,6 +158,8 @@ export default function Shell({ children, onNavigate, onLogout, activePage, curr
     }
   }, []);
 
+
+
   const getMenuItems = () => {
     const role = currentUser?.role;
     const canOpenSettingsTools = canAccessSettingsTools(currentUser);
@@ -168,7 +170,6 @@ export default function Shell({ children, onNavigate, onLogout, activePage, curr
         { icon: Clock, label: t('التايم فريم'), id: 'client-timeline' },
         { icon: Send, label: t('طلباتي'), id: 'client-requests' },
         { icon: Globe, label: t('السوشيال ميديا'), id: 'client-calendar' },
-        { icon: BarChart, label: t('التقارير'), id: 'client-reports' },
         { icon: Settings, label: t('الملف الشخصي'), id: 'profile' },
       ];
     }
@@ -268,15 +269,7 @@ export default function Shell({ children, onNavigate, onLogout, activePage, curr
         transition={{ type: 'spring', damping: 25, stiffness: 200 }}
         className={`fixed inset-y-0 ${language === 'en' ? 'left-0 border-r' : 'right-0 border-l'} z-[70] flex w-[min(18rem,100vw)] flex-col border-app-border bg-app-surface shadow-2xl ${getThemeClass(currentThemeConfig.aside)}`}
       >
-        <div className="flex h-20 items-center justify-between px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 px-3.5 shrink-0 items-center justify-center rounded-2xl abl-glass-badge">
-              <span className="abl-logo text-xl font-black">ABL</span>
-            </div>
-            <span className="font-bold text-base text-app-text tracking-wide truncate">
-              System
-            </span>
-          </div>
+        <div className="flex h-20 items-center justify-end px-6">
           <button 
             type="button"
             aria-label={t('إغلاق')}

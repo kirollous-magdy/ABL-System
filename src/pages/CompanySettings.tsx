@@ -5,6 +5,7 @@ import {
   FileJson,
   HardDrive,
   History,
+  Key,
   MessageCircle,
   RefreshCw,
   Save,
@@ -23,6 +24,12 @@ import {
   SETTINGS_TOOLS_ACCESS_EVENT,
   SETTINGS_TOOLS_ACCESS_KEY,
 } from "../utils/settingsToolsAccess";
+import {
+  getPasswordResetAccess,
+  PASSWORD_RESET_ACCESS_EVENT,
+  PASSWORD_RESET_ACCESS_KEY,
+  PasswordResetAccess,
+} from "../utils/passwordResetAccess";
 
 interface CompanySettingsProps {
   currentUser?: any;
@@ -84,6 +91,9 @@ export default function CompanySettings({ currentUser }: CompanySettingsProps) {
   const [settingsAccess, setSettingsAccess] = useState(getSettingsToolsAccess);
   const [memberTeamFilter, setMemberTeamFilter] = useState("all");
   const [accessSaved, setAccessSaved] = useState(false);
+  const [passwordResetAccess, setPasswordResetAccess] = useState(getPasswordResetAccess);
+  const [passwordMemberTeamFilter, setPasswordMemberTeamFilter] = useState("all");
+  const [passwordAccessSaved, setPasswordAccessSaved] = useState(false);
   const [deleteConfirmation, setDeleteConfirmation] = useState("");
   const [isDataActionPending, setIsDataActionPending] = useState(false);
   const [alertDialog, setAlertDialog] = useState<DialogMessage | null>(null);
@@ -328,6 +338,37 @@ export default function CompanySettings({ currentUser }: CompanySettingsProps) {
         label(
           "The server did not save all access changes.",
           "لم يحفظ الخادم كل تغييرات الصلاحيات.",
+        ),
+      );
+    }
+  };
+  const togglePasswordResetAccess = (id: string) => {
+    setPasswordAccessSaved(false);
+    setPasswordResetAccess((current) => ({
+      ...current,
+      memberIds: current.memberIds.includes(id)
+        ? current.memberIds.filter((value) => value !== id)
+        : [...current.memberIds, id],
+    }));
+  };
+  const savePasswordResetAccess = async () => {
+    try {
+      localStorage.setItem(
+        PASSWORD_RESET_ACCESS_KEY,
+        JSON.stringify(passwordResetAccess),
+      );
+      window.dispatchEvent(new Event(PASSWORD_RESET_ACCESS_EVENT));
+      writeAudit(
+        "Password reset access updated",
+        `${passwordResetAccess.memberIds.length} individuals`,
+      );
+      setPasswordAccessSaved(true);
+    } catch {
+      showAlert(
+        label("Access update failed", "فشل تحديث الصلاحيات"),
+        label(
+          "Could not save password reset access changes.",
+          "لم يتم حفظ تغييرات صلاحية تعديل كلمة المرور.",
         ),
       );
     }

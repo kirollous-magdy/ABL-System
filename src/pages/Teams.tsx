@@ -856,7 +856,9 @@ export default function Teams({ currentUser }: TeamsProps) {
   const [showNewMemberPassword, setShowNewMemberPassword] = useState(false);
   const [newMemberRole, setNewMemberRole] = useState<UserRole>(UserRole.TEAM_MEMBER);
   const [newMemberTeamId, setNewMemberTeamId] = useState("studio");
+  const [newMemberEmailPrefixOverride, setNewMemberEmailPrefixOverride] = useState("");
   const [isSubmittingMember, setIsSubmittingMember] = useState(false);
+  const [addMemberError, setAddMemberError] = useState<string | null>(null);
   const isSubmittingMemberRef = React.useRef(false);
   
   // Custom permissions for the new member
@@ -2242,23 +2244,25 @@ export default function Teams({ currentUser }: TeamsProps) {
     const selectedTeam = TEAMS.find((t) => t.id === targetTeamId);
     const teamName = selectedTeam ? selectedTeam.name : "Studio";
     const teamDomain = teamName.toLowerCase().replace(/\s+/g, '');
-    const autoEmail = `${newMemberName.trim().toLowerCase().replace(/\s+/g, "")}@${teamDomain}.com`;
+    const defaultPrefix = newMemberName.trim().toLowerCase().replace(/\s+/g, "");
+    const effectivePrefix = (newMemberEmailPrefixOverride.trim() || defaultPrefix).toLowerCase().replace(/[^a-z0-9._-]/g, "") || "user";
+    const autoEmail = `${effectivePrefix}@${teamDomain}.com`;
 
-    // Validate unique name and email
-    const nameExists = allMembers.some(
-      (m) => m.name.trim().toLowerCase() === newMemberName.trim().toLowerCase()
-    );
+    // Validate unique email only (same name is allowed, different people can share names)
     const emailExists = allMembers.some(
       (m) => m.email.trim().toLowerCase() === autoEmail.toLowerCase()
     );
 
-    if (nameExists || emailExists) {
-      showAlert(t("عذراً، هذا الاسم الكامل أو البريد الإلكتروني مسجل بالفعل لعضو آخر."));
+    if (emailExists) {
+      setAddMemberError(language === 'en'
+        ? `The email "${autoEmail}" is already registered. Please use a different name or edit the email.`
+        : `البريد الإلكتروني "${autoEmail}" مسجل بالفعل. يمكنك تعديل الاسم أو البريد الإلكتروني.`);
       return;
     }
 
     isSubmittingMemberRef.current = true;
     setIsSubmittingMember(true);
+    setAddMemberError(null);
     try {
             // Automatic role-based permissions (no manual checkboxes needed)
       const isFullAccessRole = effectiveRole === UserRole.ACCOUNT_MANAGER || effectiveRole === UserRole.CEO;
@@ -2286,6 +2290,7 @@ export default function Teams({ currentUser }: TeamsProps) {
       setNewMemberName("");
       setNewMemberPassword("");
       setNewMemberRole(UserRole.TEAM_MEMBER);
+      setNewMemberEmailPrefixOverride("");
       setPermissionViewTeam(true);
       setPermissionCreateAccounts(false);
       setPermissionViewAllTeams(false);
@@ -2293,8 +2298,10 @@ export default function Teams({ currentUser }: TeamsProps) {
       setPermissionManageAllTeams(false);
       setSelectedAvatarId("avataaars:mina");
       setIsAddMemberModalOpen(false);
-    } catch (err) {
+    } catch (err: any) {
       console.error(err);
+      const msg = err?.message || (language === 'en' ? 'Failed to create account. Please check the server connection and try again.' : 'فشل إنشاء الحساب. تحقق من الاتصال بالخادم وحاول مرة أخرى.');
+      setAddMemberError(msg);
     } finally {
       isSubmittingMemberRef.current = false;
       setIsSubmittingMember(false);
@@ -7194,6 +7201,7 @@ export default function Teams({ currentUser }: TeamsProps) {
               exit={{ scale: 0.9, y: 20 }}
                className={`relative w-full max-w-4xl rounded-[2rem] sm:rounded-[3rem] border border-app-border bg-app-card p-5 sm:p-8 md:p-10 shadow-2xl text-app-text overflow-y-auto max-h-[calc(100dvh-1.5rem)] ${language === 'en' ? 'text-left' : 'text-start'}`}
               dir={language === 'en' ? 'ltr' : 'rtl'}
+              onClick={(e) => e.stopPropagation()}
             >
               <h2 className="text-2xl sm:text-3xl font-black mb-6">{t("إنشاء حساب وإضافة عضو فريق جديد")}</h2>
 
@@ -7206,19 +7214,33 @@ export default function Teams({ currentUser }: TeamsProps) {
                     <label className="text-xs font-black uppercase tracking-widest text-app-dim mb-2.5 block">{t("الاسم الكامل")}</label>
                     <input
                       value={newMemberName}
-                      onChange={(e) => setNewMemberName(e.target.value)}
+                      onChange={(e) => { setNewMemberName(e.target.value); setNewMemberEmailPrefixOverride(""); }}
                       className="w-full h-12 rounded-xl bg-app-surface border border-app-border px-5 font-bold text-app-text outline-none focus:border-blue-500/50"
                       placeholder={t("أدخل الاسم...")}
                     />
                   </div>
 
-                  {/* Generated Email Preview */}
+                  {/* Generated Email - Username Editable, Domain Fixed */}
                   <div>
-                    <label className="text-xs font-black uppercase tracking-widest text-app-dim mb-2.5 block">{t("البريد الإلكتروني التلقائي")}</label>
-                    <div className="w-full h-12 rounded-xl bg-app-surface border border-app-border px-5 flex items-center font-bold text-app-dim truncate" dir="ltr">
-                      {newMemberName
-                        ? `${newMemberName.trim().toLowerCase().replace(/\s+/g, "")}@${(TEAMS.find(t => t.id === ((isSuperAdminOrGM || currentUser?.role === UserRole.ACCOUNT_MANAGER || currentUser?.teamId === "account-manager") ? newMemberTeamId : activeTeamId))?.name || 'studio').toLowerCase().replace(/\s+/g, '')}.com`
-                        : `name@${(TEAMS.find(t => t.id === ((isSuperAdminOrGM || currentUser?.role === UserRole.ACCOUNT_MANAGER || currentUser?.teamId === "account-manager") ? newMemberTeamId : activeTeamId))?.name || 'studio').toLowerCase().replace(/\s+/g, '')}.com`}
+                    <label className="text-xs font-black uppercase tracking-widest text-app-dim mb-2.5 block flex items-center justify-between">
+                      <span>{t("البريد الإلكتروني")}</span>
+                      <span className="text-[10px] font-bold text-app-muted normal-case">{t("اسم المستخدم فقط قابل للتعديل")}</span>
+                    </label>
+                    <div className="w-full h-12 rounded-xl bg-app-surface border border-app-border px-4 flex items-center font-mono text-sm focus-within:border-blue-500/50" dir="ltr">
+                      <input
+                        type="text"
+                        dir="ltr"
+                        value={newMemberEmailPrefixOverride !== "" ? newMemberEmailPrefixOverride : newMemberName.trim().toLowerCase().replace(/\s+/g, "")}
+                        onChange={(e) => {
+                          const val = e.target.value.toLowerCase().replace(/[^a-z0-9._-]/g, "");
+                          setNewMemberEmailPrefixOverride(val);
+                        }}
+                        className="bg-transparent font-bold text-app-text outline-none flex-1 min-w-0"
+                        placeholder="username"
+                      />
+                      <span className="font-bold text-app-dim shrink-0 select-none pl-1">
+                        @{((TEAMS.find(t => t.id === ((isSuperAdminOrGM || currentUser?.role === UserRole.ACCOUNT_MANAGER || currentUser?.teamId === "account-manager") ? newMemberTeamId : activeTeamId))?.name || 'studio')).toLowerCase().replace(/\s+/g, '')}.com
+                      </span>
                     </div>
                   </div>
 
@@ -7356,24 +7378,33 @@ export default function Teams({ currentUser }: TeamsProps) {
               </div>
 
               {/* Form Actions */}
-              <div className="flex gap-4 border-t border-app-border/40 pt-6 mt-6">
-                <button
-                  onClick={() => setIsAddMemberModalOpen(false)}
-                  className="flex-1 h-12 rounded-xl bg-app-surface border border-app-border text-app-text font-black hover:bg-app-bg transition-all"
-                >
-                  {t("إلغاء")}
-                </button>
-                <button
-                  onClick={handleAddMember}
-                  disabled={isSubmittingMember}
-                  className={`flex-1 h-12 rounded-xl text-white font-black transition-all font-sans ${
-                    isSubmittingMember
-                      ? "bg-blue-600/50 cursor-not-allowed"
-                      : "bg-blue-600 hover:bg-blue-700 shadow-lg shadow-blue-500/20"
-                  }`}
-                >
-                  {isSubmittingMember ? t("جاري الحفظ...") : "إنشاء الحساب والإضافة"}
-                </button>
+              <div className="flex flex-col gap-3 border-t border-app-border/40 pt-6 mt-6">
+                {/* Error Message */}
+                {addMemberError && (
+                  <div className="flex items-start gap-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs font-bold text-rose-400">
+                    <span className="shrink-0 mt-0.5">⚠️</span>
+                    <span className="leading-relaxed">{addMemberError}</span>
+                  </div>
+                )}
+                <div className="flex gap-4">
+                  <button
+                    onClick={() => { setIsAddMemberModalOpen(false); setAddMemberError(null); setNewMemberEmailPrefixOverride(""); }}
+                    className="flex-1 h-12 rounded-xl bg-app-surface border border-app-border text-app-text font-black hover:bg-app-bg transition-all"
+                  >
+                    {t("إلغاء")}
+                  </button>
+                  <button
+                    onClick={(e) => { e.stopPropagation(); handleAddMember(); }}
+                    disabled={isSubmittingMember}
+                    className={`flex-1 h-12 rounded-xl text-white font-black transition-all font-sans ${
+                      isSubmittingMember
+                        ? "bg-blue-600/50 cursor-not-allowed"
+                        : "bg-blue-600 hover:bg-blue-700 shadow-lg shadow-blue-500/20"
+                    }`}
+                  >
+                    {isSubmittingMember ? t("جاري الحفظ...") : "إنشاء الحساب والإضافة"}
+                  </button>
+                </div>
               </div>
             </motion.div>
           </div>
@@ -7912,23 +7943,7 @@ export default function Teams({ currentUser }: TeamsProps) {
                   </div>
                 </div>
 
-                <div className="bg-app-surface/60 border border-app-border rounded-2xl p-5 w-full text-start space-y-3">
-                  <span className="text-[10px] font-black uppercase text-app-dim tracking-wider block border-b border-app-border/40 pb-2">{t("صلاحيات العضو الحالية")} ({t("تلقائية حسب الدور")}):</span>
-                  <div className="space-y-2">
-                    {selectedMember.role === UserRole.CEO && (
-                      <p className="text-xs font-bold text-emerald-400">{t("صلاحيات كاملة - يشوف ويعدل كل التيمات والأقسام")}</p>
-                    )}
-                    {selectedMember.role === UserRole.ACCOUNT_MANAGER && (
-                      <p className="text-xs font-bold text-emerald-400">{t("يشوف كل التيمات (ما عدا CEO) - يعدل في صفحة الأكونت مانجر فقط")}</p>
-                    )}
-                    {selectedMember.role === UserRole.TEAM_LEADER && (
-                      <p className="text-xs font-bold text-blue-400">{t("يشوف ويعدل ويدير صفحة فريقه فقط")}</p>
-                    )}
-                    {selectedMember.role === UserRole.TEAM_MEMBER && (
-                      <p className="text-xs font-bold text-amber-400">{t("يشوف صفحة فريقه فقط - لا يعدل")}</p>
-                    )}
-                  </div>
-                </div>
+
 
                 {/* Member Management */}
                 {canManageTeamStructure && (

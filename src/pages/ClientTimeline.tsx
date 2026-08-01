@@ -137,6 +137,8 @@ export default function ClientTimeline({ currentUser, overrideClientId }: Client
   // If date is changed to future, link it to the new date (so uncheck if not yet arrived)
   useEffect(() => {
     if (!timeframe) return;
+    // CLIENTs don't have write permission — skip auto-save to avoid 403 forbidden alert
+    if (isClient) return;
     const todayStr = new Date().toISOString().split('T')[0];
     let changed = false;
     const updatedSteps = timeframe.steps.map((step) => {
@@ -162,7 +164,7 @@ export default function ClientTimeline({ currentUser, overrideClientId }: Client
       setTimeframe(updated);
       apiService.saveTimeframe(updated);
     }
-  }, [selectedClientId, timeframe?.updatedAt]);
+  }, [selectedClientId, timeframe?.updatedAt, isClient]);
 
   // Helper to check if a date is a weekend (Friday or Saturday in Egypt/Arab world)
   const isWeekend = (dateStr: string): boolean => {

@@ -179,12 +179,9 @@
     border: 1px solid rgba(255, 255, 255, 0.08);
   }
 
-  /* ABL logo - gradient text with animated shine. Colors map each letter to its
-     company: A=Gold (Adzonaa), B=Blue (Brinkaa), L=Silver (Log Films). */
+  /* ABL logo - distinct per-letter colors with hard gradient stops.
+     A=Gold (Adzonaa), B=Blue (Brinkaa), L=Silver/White (Log Films). */
   .abl-logo {
-    --abl-gold: #FBBF24;
-    --abl-blue: #3B82F6;
-    --abl-silver: #F8FAFC;
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -192,12 +189,17 @@
     letter-spacing: 0.05em;
     line-height: 1;
     background: linear-gradient(
-      135deg,
+      90deg,
+      /* A — Gold */
       #FDE047 0%,
-      #F59E0B 32%,
-      #60A5FA 36%,
-      #2563EB 65%,
-      #FFFFFF 69%,
+      #F59E0B 30%,
+      #F59E0B 33.2%,
+      /* B — Blue */
+      #3B82F6 33.3%,
+      #2563EB 63%,
+      #2563EB 66.5%,
+      /* L — Silver/White */
+      #E2E8F0 66.6%,
       #CBD5E1 100%
     );
     background-clip: text;

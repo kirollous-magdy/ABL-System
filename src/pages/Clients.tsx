@@ -1492,8 +1492,16 @@ export default function Clients({ currentUser }: ClientsProps) {
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
-                    navigator.clipboard.writeText(client.email || `${client.name.toLowerCase().replace(/\s+/g, "")}@${companyDomain}`);
-                    showAlert(t("تم نسخ البريد الإلكتروني!"));
+                    const text = client.email || `${client.name.toLowerCase().replace(/\s+/g, "")}@${companyDomain}`;
+                    try {
+                      navigator.clipboard.writeText(text).then(() => showAlert(t("تم نسخ البريد الإلكتروني!")));
+                    } catch {
+                      const el = document.createElement('textarea');
+                      el.value = text; document.body.appendChild(el);
+                      el.select(); document.execCommand('copy');
+                      document.body.removeChild(el);
+                      showAlert(t("تم نسخ البريد الإلكتروني!"));
+                    }
                   }}
                   className="text-app-dim hover:text-app-text transition-colors p-1 cursor-pointer"
                   title={t("نسخ البريد")}
@@ -1532,8 +1540,16 @@ export default function Clients({ currentUser }: ClientsProps) {
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        navigator.clipboard.writeText(client.plainPassword!);
-                        showAlert(t("تم نسخ كلمة المرور!"));
+                        const text = client.plainPassword!;
+                        try {
+                          navigator.clipboard.writeText(text).then(() => showAlert(t("تم نسخ كلمة المرور!")));
+                        } catch {
+                          const el = document.createElement('textarea');
+                          el.value = text; document.body.appendChild(el);
+                          el.select(); document.execCommand('copy');
+                          document.body.removeChild(el);
+                          showAlert(t("تم نسخ كلمة المرور!"));
+                        }
                       }}
                       className="text-app-dim hover:text-app-text transition-colors p-1 cursor-pointer"
                       title={t("نسخ كلمة المرور")}

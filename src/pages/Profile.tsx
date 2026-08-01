@@ -552,8 +552,8 @@ export default function Profile({ currentUser, onUpdateUser }: ProfileProps) {
                 </div>
               )}
 
-              {/* Push notifications — staff only. Clients have no notification UI. */}
-              {member.role !== 'CLIENT' && (
+              {/* Push notifications — staff only. Clients have no notification UI. Show only when push is supported. */}
+              {member.role !== 'CLIENT' && pushSupported && (
                 <div className="space-y-4 rounded-2xl border border-app-border bg-app-surface/50 p-4">
                   <div className="flex items-center gap-2">
                     <BellRing className="h-4 w-4 text-app-text" />
@@ -562,42 +562,36 @@ export default function Profile({ currentUser, onUpdateUser }: ProfileProps) {
                     </span>
                   </div>
 
-                  {!pushSupported ? (
-                    <p className="text-xs font-bold text-app-muted leading-relaxed flex items-start gap-2">
-                      <BellOff className="h-4 w-4 text-app-dim shrink-0 mt-0.5" />
-                      {t("المتصفح الحالي لا يدعم الإشعارات. استخدم Chrome أو Edge أو Safari (iOS 16.4+) بعد تثبيت التطبيق على الشاشة الرئيسية.")}
+                  <>
+                    <p className="text-xs font-bold text-app-muted leading-relaxed">
+                      {pushPermission === 'granted'
+                        ? t("الإشعارات مُفعّلة على هذا الجهاز. ستصل حتى لو كان التطبيق مُغلقاً بعد تثبيته على الشاشة الرئيسية.")
+                        : t("فعّل الإشعارات لتصلك رسائل العملاء والمهام الجديدة حتى لو كان التطبيق مُغلقاً.")}
                     </p>
-                  ) : (
-                    <>
-                      <p className="text-xs font-bold text-app-muted leading-relaxed">
-                        {pushPermission === 'granted'
-                          ? t("الإشعارات مُفعّلة على هذا الجهاز. ستصل حتى لو كان التطبيق مُغلقاً بعد تثبيته على الشاشة الرئيسية.")
-                          : t("فعّل الإشعارات لتصلك رسائل العملاء والمهام الجديدة حتى لو كان التطبيق مُغلقاً.")}
-                      </p>
 
-                      <div className="flex flex-wrap gap-2">
-                        {pushPermission !== 'granted' ? (
-                          <button
-                            type="button"
-                            disabled={pushBusy}
-                            onClick={handleEnableNotifications}
-                            className="flex h-11 items-center justify-center gap-2 rounded-xl bg-app-text text-app-surface px-4 text-xs font-black shadow-lg disabled:opacity-50 transition-all"
-                          >
-                            {pushBusy ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Bell className="h-4 w-4" />}
-                            {t("تفعيل الإشعارات")}
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            disabled={pushBusy}
-                            onClick={handleDisableNotificationsHere}
-                            className="flex h-11 items-center justify-center gap-2 rounded-xl border border-app-border bg-app-card text-app-text px-4 text-xs font-black disabled:opacity-50 transition-all hover:bg-app-card2"
-                          >
-                            {pushBusy ? <RefreshCw className="h-4 w-4 animate-spin" /> : <BellOff className="h-4 w-4" />}
-                            {t("إيقاف الإشعارات على هذا الجهاز")}
-                          </button>
-                        )}
-                      </div>
+                    <div className="flex flex-wrap gap-2">
+                      {pushPermission !== 'granted' ? (
+                        <button
+                          type="button"
+                          disabled={pushBusy}
+                          onClick={handleEnableNotifications}
+                          className="flex h-11 items-center justify-center gap-2 rounded-xl bg-app-text text-app-surface px-4 text-xs font-black shadow-lg disabled:opacity-50 transition-all"
+                        >
+                          {pushBusy ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Bell className="h-4 w-4" />}
+                          {t("تفعيل الإشعارات")}
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={pushBusy}
+                          onClick={handleDisableNotificationsHere}
+                          className="flex h-11 items-center justify-center gap-2 rounded-xl border border-app-border bg-app-card text-app-text px-4 text-xs font-black disabled:opacity-50 transition-all hover:bg-app-card2"
+                        >
+                          {pushBusy ? <RefreshCw className="h-4 w-4 animate-spin" /> : <BellOff className="h-4 w-4" />}
+                          {t("إيقاف الإشعارات على هذا الجهاز")}
+                        </button>
+                      )}
+                    </div>
 
                       {pushSubscriptions.length > 0 && (
                         <div className="space-y-2 pt-2 border-t border-app-border/60">
@@ -633,8 +627,7 @@ export default function Profile({ currentUser, onUpdateUser }: ProfileProps) {
                           {t("لقد منعت الإشعارات في إعدادات المتصفح. يرجى تفعيلها يدوياً من إعدادات الموقع لإعادة التفعيل.")}
                         </p>
                       )}
-                    </>
-                  )}
+                  </>
                 </div>
               )}
             </div>
