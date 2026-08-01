@@ -106,3 +106,71 @@ $env:ADZONA_FTP_PASSWORD = "<provider FTP password>"
 ```
 
 After deployment, verify `https://heuristic-newton.195-250-26-22.plesk.page/api/health/live` followed by `https://heuristic-newton.195-250-26-22.plesk.page/api/health/ready`.
+
+---
+
+## 🌐 دليل ربط المشروع بالسيرفر والداتابيز الأونلاين (Online Server & Database Setup Guide)
+
+ربط المشروع بالسيرفر الأونلاين وقاعدة البيانات يتطلب تهيئة 3 أجزاء رئيسية:
+
+### 1️⃣ ربط الـ Backend بقاعدة البيانات الأونلاين (SQL Server Database):
+الـ Backend مكتوب بـ ASP.NET Core (.NET 10) ويحتاج إلى رابط الاتصال بقاعدة البيانات (Connection String).
+
+#### أين تضع الـ Connection String؟
+- **في بيئة التطوير المحلية (Local Development):**
+  قم بإنشاء أو تعديل `backend/appsettings.Development.json` أو استخدم `dotnet user-secrets`:
+  ```json
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=YOUR_SERVER_IP_OR_HOST;Database=YOUR_DB_NAME;User Id=YOUR_DB_USER;Password=YOUR_DB_PASSWORD;TrustServerCertificate=True;"
+  }
+  ```
+- **على السيرفر الأونلاين (Plesk / IIS / Azure):**
+  يتم وضع قيمة الـ Connection String في متغيرات بيئة السيرفر (Environment Variables) أو داخل `web.config` / لوحة تحكم Plesk بـ Key اسمُه:
+  `ConnectionStrings__DefaultConnection`
+
+---
+
+### 2️⃣ تطبيق التغييرات على قاعدة البيانات (Database Migrations):
+بعد إدخال بيانات الاتصال بقاعدة البيانات، قم بتشغيل الأمر التالي لإنشاء الجداول والبيانات الأساسية في قاعدة البيانات الأونلاين:
+```bash
+dotnet ef database update --project backend/Adzona.API.csproj
+```
+*(يقوم الـ API أيضاً عند بدء التشغيل على السيرفر بفحص وتنفيذ أي Migrations معلقة تلقائياً)*.
+
+---
+
+### 3️⃣ ربط الـ Frontend بالـ Backend (API Connection):
+الـ Frontend مكتوب بـ React 19 + Vite ويحتاج لربطه برابط الـ API الخاص بالسيرفر.
+
+1. قم بإنشاء ملف باسم `.env` في مجلد المشروع الرئيسي (أو قم بنسخ `.env.example`).
+2. ضع رابط الـ API الخاص بالسيرفر:
+   ```env
+   VITE_API_URL=https://your-domain.com/api
+   ```
+   *(في حالة الاستضافة الحالية على Plesk، الرابط هو: `https://heuristic-newton.195-250-26-22.plesk.page/api`)*.
+
+---
+
+### 4️⃣ ضبط النطاقات المسموح لها بالاتصال (CORS Allowed Origins):
+في الـ Backend (`backend/appsettings.json` أو لوحة تحكم السيرفر)، يجب التأكد من إضافة رابط الـ Frontend إلى قائمة `Cors:AllowedOrigins`:
+```json
+"Cors": {
+  "AllowedOrigins": [
+    "https://heuristic-newton.195-250-26-22.plesk.page",
+    "http://localhost:5173"
+  ]
+}
+```
+
+---
+
+### 🚀 النشر والرفع التلقائي بالسيرفر (Deployment):
+إذا كنت تستخدم السكربت المرفق للرفع التلقائي عبر FTP (`deploy.ps1`):
+```powershell
+$env:ADZONA_FTP_HOST = "ftp.yourserver.com"
+$env:ADZONA_FTP_USERNAME = "your_ftp_user"
+$env:ADZONA_FTP_PASSWORD = "your_ftp_password"
+
+.\deploy.ps1
+```
+
