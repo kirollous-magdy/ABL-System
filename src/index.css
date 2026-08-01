@@ -1,0 +1,242 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Cairo", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-app-bg: var(--bg);
+  --color-app-surface: var(--surface);
+  --color-app-card: var(--card);
+  --color-app-card2: var(--card2);
+  --color-app-border: var(--border);
+  --color-app-text: var(--text);
+  --color-app-muted: var(--muted);
+  --color-app-dim: var(--dim);
+  
+  --color-app-btn-bg: var(--btn-primary-bg);
+  --color-app-btn-text: var(--btn-primary-text);
+  --color-app-btn-hover: var(--btn-primary-hover);
+}
+
+@layer base {
+  :root {
+    /* 
+      DARK MODE:
+      - Page Background is deep dark black (#06070a)
+      - Cards/Surfaces inside are softened grayish-blue tones, so they are perfectly eye-safe, soothing, and not blinding
+    */
+    --bg: #06070a;
+    --surface: #dbe1e9; /* Soft soothing slate-gray background instead of blinding white */
+    --card: #eef2f6;    /* Extremely gentle, premium card off-white */
+    --card2: #cbd5e1;   /* Hover state for light cards */
+    --border: rgba(0, 0, 0, 0.12);
+    --blue: #2563eb;
+    --indigo: #4f46e5;
+    --cyan: #06b6d4;
+    --text: #f1f5f9;    /* Clean white for text directly on the dark page bg */
+    --muted: #94a3b8;   /* Soft slate-400 for help text on dark page bg */
+    --dim: #64748b;
+    
+    --brand-adzonaa: #f59e0b; /* Amber/Yellow branding */
+    --brand-brinkaa: #2563eb; /* Blue branding */
+    --brand-logfilm: #6b7280; /* Gray branding */
+
+    --btn-primary-bg: #eef2f6;   /* Button in dark mode is light */
+    --btn-primary-text: #06070a; /* Button text in dark mode is black */
+    --btn-primary-hover: #cbd5e1;
+
+    /* WhatsApp theme colors inside light cards (default dark mode page) */
+    --wa-chat-bg: #efeae2;
+    --wa-msg-sent-bg: #d9fdd3;
+    --wa-msg-sent-text: #111b21;
+    --wa-msg-recv-bg: #ffffff;
+    --wa-msg-recv-text: #111b21;
+    --wa-msg-time-text: #667781;
+    --wa-border: #e9edef;
+    --wa-sidebar-bg: #ffffff;
+    --wa-sidebar-hover: #f5f6f6;
+    --wa-sidebar-active: #eae6df;
+    --wa-link: #0066cc;
+  }
+
+  /* When cards, boards or surface modules are light in Dark theme, cascade their content variables to high-contrast dark slate text */
+  .bg-app-card, 
+  .bg-app-surface, 
+  .bg-app-card2 {
+    --text: #040608 !important;   /* Solid bold black text for maximum crisp readability */
+    --muted: #1e293b !important;  /* High contrast readable Slate-800 label text */
+    --dim: #334155 !important;    /* Highly legible Slate-700 description/count text */
+    --border: rgba(0, 0, 0, 0.15) !important;
+
+    /* Force re-evaluation of Tailwind custom colors on card elements and their children */
+    --color-app-text: var(--text) !important;
+    --color-app-muted: var(--muted) !important;
+    --color-app-dim: var(--dim) !important;
+    --color-app-border: var(--border) !important;
+  }
+
+  .light-theme {
+    /* 
+      LIGHT MODE:
+      - Page Background is light off-white (#f4f6fa)
+      - Cards/Surfaces inside are premium rich dark-coal (#0d0e14), so they look bold and luxurious
+    */
+    --bg: #f4f6fa;
+    --surface: #0a0b10;
+    --card: #11121b;
+    --card2: #191b29;
+    --border: rgba(255, 255, 255, 0.08);
+    --text: #06070a;    /* High contrast dark text directly on light bg */
+    --muted: #475569;   /* High contrast slate text */
+    --dim: #64748b;
+
+    --btn-primary-bg: #0a0b10;   /* Button in light mode is black */
+    --btn-primary-text: #ffffff; /* Button text in light mode is white */
+    --btn-primary-hover: #191b29;
+
+    /* WhatsApp theme colors inside dark cards (light mode page) */
+    --wa-chat-bg: #0b141a;
+    --wa-msg-sent-bg: #005c4b;
+    --wa-msg-sent-text: #e9edef;
+    --wa-msg-recv-bg: #202c33;
+    --wa-msg-recv-text: #e9edef;
+    --wa-msg-time-text: #8696a0;
+    --wa-border: #222e35;
+    --wa-sidebar-bg: #11121b;
+    --wa-sidebar-hover: #202c33;
+    --wa-sidebar-active: #2a3942;
+    --wa-link: #29b6f6;
+  }
+
+  /* When cards or surface modules are dark in Light theme, cascade their content variables to high-contrast white text */
+  .light-theme .bg-app-card, 
+  .light-theme .bg-app-surface, 
+  .light-theme .bg-app-card2 {
+    --text: #f8fafc !important;   /* Crisp white text */
+    --muted: #e2e8f0 !important;  /* Highly readable bright slate-200 label text */
+    --dim: #cbd5e1 !important;    /* Highly readable Slate-300 description text */
+    --border: rgba(255, 255, 255, 0.12) !important;
+
+    /* Force re-evaluation of Tailwind custom colors on card elements and their children */
+    --color-app-text: var(--text) !important;
+    --color-app-muted: var(--muted) !important;
+    --color-app-dim: var(--dim) !important;
+    --color-app-border: var(--border) !important;
+  }
+
+  /* Mixed themes will be handled by applying classes to specific containers */
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    transition: background-color 0.5s ease-in-out, color 0.5s ease-in-out;
+  }
+
+  /* Custom Scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--muted);
+  }
+
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 4px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 4px;
+  }
+}
+
+@layer utilities {
+  /* Inverse cards scope their foreground colors. Keep hover backgrounds in the same
+     surface family so icons and labels never become invisible on page-colored hover. */
+  .bg-app-surface[class*="hover:bg-app-bg"]:hover,
+  .bg-app-card[class*="hover:bg-app-bg"]:hover,
+  .bg-app-card2[class*="hover:bg-app-bg"]:hover,
+  .bg-app-surface[class*="hover:bg-app-text/"]:hover,
+  .bg-app-card[class*="hover:bg-app-text/"]:hover,
+  .bg-app-card2[class*="hover:bg-app-text/"]:hover {
+    background-color: var(--card2) !important;
+  }
+
+  .glass {
+    background: rgba(15, 17, 26, 0.7);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  /* ABL logo - gradient text with animated shine. Colors map each letter to its
+     company: A=Gold (Adzonaa), B=Blue (Brinkaa), L=Silver (Log Films). */
+  .abl-logo {
+    --abl-gold: #FBBF24;
+    --abl-blue: #3B82F6;
+    --abl-silver: #F8FAFC;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    line-height: 1;
+    background: linear-gradient(
+      135deg,
+      #FDE047 0%,
+      #F59E0B 32%,
+      #60A5FA 36%,
+      #2563EB 65%,
+      #FFFFFF 69%,
+      #CBD5E1 100%
+    );
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
+  }
+
+  .abl-glass-badge {
+    background: color-mix(in srgb, var(--surface) 40%, transparent);
+    backdrop-filter: blur(16px) saturate(150%);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    border: 1px solid color-mix(in srgb, var(--border) 80%, rgba(255,255,255,0.15));
+    box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.15);
+  }
+
+  /* Glassmorphism navbar - translucency + blur over any content scrolling beneath it. */
+  .abl-glassbar {
+    background: color-mix(in srgb, var(--bg) 55%, transparent);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+  }
+  @supports not (backdrop-filter: blur(16px)) {
+    .abl-glassbar { background: var(--bg); }
+  }
+  
+  .noise {
+    position: relative;
+  }
+  
+  .noise::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1;
+  }
+}

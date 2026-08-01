@@ -1,0 +1,49 @@
+{
+  "name": "abl-system",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:frontend": "vite --port=3000 --host=0.0.0.0 --strictPort",
+    "dev:api": "dotnet run --project backend/Adzona.API.csproj",
+    "build": "vite build",
+    "preview": "vite preview",
+    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:k6": "k6 run scripts/k6-test.js",
+    "k6": "k6 run scripts/k6-adzona.js",
+    "k6:local": "k6 run scripts/k6-adzona.js -e TARGET_URL=http://127.0.0.1:5000",
+    "k6:live": "k6 run scripts/k6-adzona.js -e TARGET_URL=https://heuristic-newton.195-250-26-22.plesk.page -e BASE_KIND=site",
+    "k6:smoke": "k6 run scripts/k6-adzona.js -e SMOKE=true -e TARGET_URL=http://127.0.0.1:5000"
+  },
+  "dependencies": {
+    "@sentry/react": "^10.68.0",
+    "html2canvas": "^1.4.1",
+    "jspdf": "^4.2.1",
+    "lucide-react": "^0.546.0",
+    "motion": "^12.23.24",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@tailwindcss/vite": "^4.1.14",
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^5.0.4",
+    "eslint": "^10.7.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.3",
+    "globals": "^17.7.0",
+    "tailwindcss": "^4.1.14",
+    "typescript": "~5.8.2",
+    "typescript-eslint": "^8.65.0",
+    "vite": "^6.2.3",
+    "vitest": "^4.1.10"
+  }
+}

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <!-- Ultra transparent glass backdrop -->
+    <linearGradient id="glassBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0.15"/>
+    </linearGradient>
+    
+    <linearGradient id="glassBorder" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.08"/>
+    </linearGradient>
+
+    <!-- Letter A Gradient: Amber Gold -->
+    <linearGradient id="gradA" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FDE047" />
+      <stop offset="100%" stop-color="#D97706" />
+    </linearGradient>
+    
+    <!-- Letter B Gradient: Electric Blue -->
+    <linearGradient id="gradB" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#60A5FA" />
+      <stop offset="100%" stop-color="#1D4ED8" />
+    </linearGradient>
+
+    <!-- Letter L Gradient: Metallic Silver White -->
+    <linearGradient id="gradL" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#94A3B8" />
+    </linearGradient>
+
+    <!-- High contrast shadow filter for crisp visibility on light & dark browser tabs -->
+    <filter id="dropShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000000" flood-opacity="0.6"/>
+    </filter>
+  </defs>
+
+  <!-- Glass Card Frame with Rounded Corners & Subtle Border -->
+  <rect x="20" y="80" width="472" height="352" rx="72" fill="url(#glassBg)" stroke="url(#glassBorder)" stroke-width="6" filter="url(#dropShadow)" />
+
+  <!-- Clean, bold, unclipped text ABL -->
+  <g font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-weight="900" font-size="205" text-anchor="middle" filter="url(#dropShadow)">
+    <text x="124" y="326" fill="url(#gradA)">A</text>
+    <text x="256" y="326" fill="url(#gradB)">B</text>
+    <text x="388" y="326" fill="url(#gradL)">L</text>
+  </g>
+</svg>

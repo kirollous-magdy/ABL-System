@@ -1,0 +1,52 @@
+# Dependencies
+node_modules/
+
+# Build and Output Directories
+dist/
+build/
+coverage/
+local_iis_publish/
+publish_backend/
+App_Data/
+backups/
+
+# Deployment & Manifest Files
+.deploy_manifest.json
+
+# .NET Build outputs
+**/bin/
+**/obj/
+**/publish/
+*.user
+*.userosscache
+*.sln.docstates
+
+# Environment files & Secrets
+.env
+.env.production
+.env.deploy
+.env.local
+.env.*.local
+!.env.example
+!.env.deploy.example
+
+# Temporary, Scratch, Backup, and Report files
+eslint-report*.json
+old_ClientRequests*.txt
+reconstructed_edits.txt
+scratch_*.txt
+scratch/
+metadata.json
+*.bak
+*.tmp
+*.swp
+
+# IDE and OS metadata
+.vs/
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
+
+# AI agent metadata
+.agents/
