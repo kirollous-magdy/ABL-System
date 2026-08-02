@@ -1,0 +1,14 @@
+# ABL System
+
+> ABL System (Adzona) is a comprehensive web application for managing advertising campaigns, creative briefs, project workflows, and agency operations.
+
+## Overview
+- [ABL System](https://heuristic-newton.195-250-26-22.plesk.page/): Main application dashboard and suite of productivity tools.
+
+## Key Features & Tools
+- [Campaign Management](https://heuristic-newton.195-250-26-22.plesk.page/): Tools for ad creation, tracking, and campaign optimization.
+- [Spaced Repetition System](https://heuristic-newton.195-250-26-22.plesk.page/): Flashcards and learning review system.
+- [Team Briefs](https://heuristic-newton.195-250-26-22.plesk.page/): Collaborative project design and client brief generators.
+
+## API & Status
+- [Health Status](https://heuristic-newton.195-250-26-22.plesk.page/api/health): Backend API service status check.

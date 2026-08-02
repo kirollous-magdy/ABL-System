@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://heuristic-newton.195-250-26-22.plesk.page/sitemap.xml

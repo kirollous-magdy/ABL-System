@@ -1,5 +1,4 @@
 import React from 'react';
-import * as Sentry from '@sentry/react';
 
 interface PageErrorBoundaryProps {
   children: React.ReactNode;
@@ -20,7 +19,9 @@ export default class PageErrorBoundary extends React.Component<PageErrorBoundary
 
   componentDidCatch(error: Error, info: React.ErrorInfo) {
     console.error('Unable to render the requested page.', error, info);
-    Sentry.captureException(error, { contexts: { react: { componentStack: info.componentStack } } });
+    void import('@sentry/react').then((Sentry) => {
+      Sentry.captureException(error, { contexts: { react: { componentStack: info.componentStack } } });
+    }).catch(() => {});
   }
 
   render() {
