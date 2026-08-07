@@ -82,18 +82,11 @@ catch
 var dataProtection = builder.Services.AddDataProtection()
     .SetApplicationName("Adzona.API")
     .PersistKeysToFileSystem(new DirectoryInfo(dataProtectionKeysPath));
-if (OperatingSystem.IsWindows())
-{
-    try
-    {
-        dataProtection.ProtectKeysWithDpapi();
-    }
-    catch
-    {
-        // DPAPI protection may fail on IIS AppPools without a loaded user profile.
-        // Falling back to filesystem persistence without DPAPI wrapper.
-    }
-}
+// DPAPI requires a loaded user profile for the app pool identity, which shared IIS
+// hosts often don't provide. ProtectKeysWithDpapi() only registers the encryptor here;
+// the actual failure happens later when the key ring is built, so it can't be caught
+// with a try/catch at registration time. Skip DPAPI and persist keys unprotected
+// instead — App_Data/DataProtection-Keys is outside wwwroot and not web-accessible.
 var requireHttpsCookies = builder.Configuration.GetValue(
     "Security:RequireHttpsCookies",
     builder.Environment.IsProduction());
@@ -102,7 +95,9 @@ builder.Services.AddAntiforgery(options =>
     options.HeaderName = "X-CSRF-TOKEN";
     options.Cookie.Name = requireHttpsCookies ? "__Host-Adzona.Csrf" : "Adzona.Csrf";
     options.Cookie.HttpOnly = true;
-    options.Cookie.SameSite = SameSiteMode.Lax;
+    // API is hosted on a separate subdomain from the frontend, so the cookie must be
+    // sent on cross-site fetch/XHR requests. SameSite=None requires Secure (HTTPS).
+    options.Cookie.SameSite = requireHttpsCookies ? SameSiteMode.None : SameSiteMode.Lax;
     options.Cookie.SecurePolicy = requireHttpsCookies
         ? CookieSecurePolicy.Always
         : CookieSecurePolicy.SameAsRequest;
@@ -115,7 +110,7 @@ builder.Services
     {
         options.Cookie.Name = requireHttpsCookies ? "__Host-Adzona.Auth" : "Adzona.Auth";
         options.Cookie.HttpOnly = true;
-        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.Cookie.SameSite = requireHttpsCookies ? SameSiteMode.None : SameSiteMode.Lax;
         options.Cookie.SecurePolicy = requireHttpsCookies
             ? CookieSecurePolicy.Always
             : CookieSecurePolicy.SameAsRequest;

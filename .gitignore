@@ -29,6 +29,7 @@ backups/
 .env.*.local
 !.env.example
 !.env.deploy.example
+backend/appsettings.Production.json
 
 # Temporary, Scratch, Backup, and Report files
 eslint-report*.json
@@ -50,3 +51,4 @@ Thumbs.db
 
 # AI agent metadata
 .agents/
+.claude/
